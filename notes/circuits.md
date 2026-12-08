@@ -1,5 +1,5 @@
 # 電気回路 公式メモ
-> 電気回路論Ⅱ — 重要公式・チェック値まとめ（notes/circuits.md を編集して更新）
+> 電気回路論Ⅱ — 重要公式・チェック値まとめ
 
 ## 基本素子のインピーダンス・アドミタンス [1. 素子]
 
@@ -15,7 +15,9 @@
 
 $$\frac{V_R}{E_0} = \frac{1}{1 + j\frac{\omega L}{R}}, \qquad \frac{I_R}{I_0} = \frac{1}{1 + j\omega CR}$$
 
-$$H(x) = \frac{1}{1 + jx} \implies |H| = \frac{1}{\sqrt{1+x^2}},\quad \arg H = -\arctan x$$
+$$H(x) = \frac{1}{1 + jx}$$
+
+$$|H| = \frac{1}{\sqrt{1+x^2}}, \qquad \arg H = -\arctan x$$
 
 - $x = 0$：$1,\ 0^\circ$
 - $x = 1$（遮断点）：$\dfrac{1}{\sqrt{2}},\ -45^\circ$（RL直列 $\omega_L = \frac{R}{L}$ ／ RC並列 $\omega_C = \frac{1}{CR}$）
@@ -23,7 +25,9 @@ $$H(x) = \frac{1}{1 + jx} \implies |H| = \frac{1}{\sqrt{1+x^2}},\quad \arg H = -
 
 ## 偏角・$\arctan$ の計算ルール [3. 計算基本]
 
-$$\frac{r_1 e^{j\theta_1}}{r_2 e^{j\theta_2}} = \frac{r_1}{r_2}e^{j(\theta_1 - \theta_2)} \implies \arg\!\left(\frac{A}{B}\right) = \arg A - \arg B$$
+$$\frac{r_1 e^{j\theta_1}}{r_2 e^{j\theta_2}} = \frac{r_1}{r_2}e^{j(\theta_1 - \theta_2)}$$
+
+$$\arg\!\left(\frac{A}{B}\right) = \arg A - \arg B$$
 
 $$\arg(a + jb) = \arctan\!\left(\frac{b}{a}\right) \quad (a > 0)$$
 
