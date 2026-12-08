@@ -11,32 +11,38 @@
   <script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" crossorigin="anonymous"></script>
   <style>
     :root {
-      --bg: #fafafa;
+      --bg: #f6f7f9;
       --surface: #ffffff;
       --border: #e5e7eb;
       --text: #111827;
       --muted: #6b7280;
       --accent: #1d4ed8;
       --accent-soft: #eff6ff;
-      --pill-bg: #f3f4f6;
+      --pill-bg: #eef0f4;
       --formula-bg: #f8fafc;
-      --sticky-shadow: rgba(0, 0, 0, 0.06);
     }
     [data-theme="dark"] {
-      --bg: #0f1115;
-      --surface: #171a21;
-      --border: #2a2f3a;
+      --bg: #0d1015;
+      --surface: #161a22;
+      --border: #2a303c;
       --text: #f3f4f6;
       --muted: #9ca3af;
       --accent: #60a5fa;
       --accent-soft: #1e293b;
-      --pill-bg: #222733;
-      --formula-bg: #12151c;
-      --sticky-shadow: rgba(0, 0, 0, 0.35);
+      --pill-bg: #222836;
+      --formula-bg: #11151d;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { overflow-x: hidden; }
+    html {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
+      -webkit-text-size-adjust: 100%;
+    }
     body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
       background: var(--bg);
       color: var(--text);
@@ -44,12 +50,16 @@
       padding:
         max(24px, env(safe-area-inset-top))
         max(18px, env(safe-area-inset-right))
-        max(56px, env(safe-area-inset-bottom))
+        max(88px, env(safe-area-inset-bottom))
         max(18px, env(safe-area-inset-left));
       -webkit-font-smoothing: antialiased;
-      -webkit-text-size-adjust: 100%;
     }
-    .container { max-width: 980px; margin: 0 auto; }
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
     header {
       display: flex;
       flex-wrap: wrap;
@@ -69,8 +79,8 @@
       min-width: 0;
     }
     .title-group { min-width: 0; }
-    .title-group h1 { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.01em; }
-    .title-group p { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .title-group h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
+    .title-group p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
     .controls { display: flex; align-items: center; gap: 8px; }
     .search-input {
       background: var(--surface);
@@ -78,8 +88,8 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 8px 12px;
-      font-size: 0.88rem;
-      width: 210px;
+      font-size: 0.9rem;
+      width: 220px;
       outline: none;
       -webkit-appearance: none;
     }
@@ -90,22 +100,28 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 7px 12px;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       min-height: 36px;
       cursor: pointer;
       white-space: nowrap;
       touch-action: manipulation;
     }
     .theme-btn:hover { border-color: var(--accent); }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
     .filter-btn {
       background: var(--pill-bg);
       color: var(--muted);
       border: 1px solid transparent;
       border-radius: 999px;
       padding: 6px 14px;
-      min-height: 34px;
-      font-size: 0.82rem;
+      min-height: 36px;
+      font-size: 0.84rem;
       font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
@@ -118,10 +134,12 @@
       color: var(--accent);
       border-color: var(--accent);
     }
+
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
       gap: 16px;
+      width: 100%;
     }
     .card {
       background: var(--surface);
@@ -132,65 +150,81 @@
       flex-direction: column;
       gap: 12px;
       min-width: 0;
+      max-width: 100%;
     }
     .card.wide { grid-column: 1 / -1; }
     .card.hidden { display: none; }
-    .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-    .card-title { font-size: 1rem; font-weight: 700; line-height: 1.4; }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-title { font-size: 1.02rem; font-weight: 700; line-height: 1.4; min-width: 0; }
     .tag {
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       color: var(--accent);
       background: var(--accent-soft);
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
       white-space: nowrap;
       flex-shrink: 0;
-      margin-top: 1px;
     }
-    .card-body { font-size: 0.9rem; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
+    .card-body {
+      font-size: 0.92rem;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+      max-width: 100%;
+    }
     .card-body p { margin: 0; overflow-wrap: anywhere; }
     .card-body ul { padding-left: 1.25em; display: flex; flex-direction: column; gap: 6px; }
     .card-body li { color: var(--text); overflow-wrap: anywhere; }
+
     .card-body .math-display {
       background: var(--formula-bg);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 11px 14px;
+      padding: 12px 14px;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       text-align: center;
+      width: 100%;
       max-width: 100%;
     }
-    .card-body .katex-display { margin: 0.2em 0; }
+    .card-body .katex-display { margin: 0.15em 0; }
+
+    /* Desktop table */
     .table-scroll {
       width: 100%;
+      max-width: 100%;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       border: 1px solid var(--border);
       border-radius: 10px;
     }
-    .card-body table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    .card-body table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
     .card-body th, .card-body td {
       padding: 9px 11px;
       border-bottom: 1px solid var(--border);
       text-align: left;
       white-space: nowrap;
-      background: var(--surface);
     }
     .card-body th {
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       color: var(--muted);
       font-weight: 600;
       background: var(--formula-bg);
     }
     .card-body tr:last-child td { border-bottom: none; }
-    .card-body th:first-child,
-    .card-body td:first-child {
-      position: sticky;
-      left: 0;
-      z-index: 1;
-      box-shadow: 2px 0 6px -2px var(--sticky-shadow);
-    }
+
     .card-body blockquote {
       font-size: 0.82rem;
       color: var(--muted);
@@ -198,42 +232,127 @@
       padding-left: 10px;
       overflow-wrap: anywhere;
     }
+
     .status {
       grid-column: 1 / -1;
       text-align: center;
       color: var(--muted);
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       padding: 32px 16px;
     }
+
+    /* Smartphone-first layout (<= 640px): 100% full width, zero zoom-out, tables become stacked cards */
     @media (max-width: 640px) {
       body {
         padding:
-          max(16px, env(safe-area-inset-top))
-          max(12px, env(safe-area-inset-right))
-          max(48px, env(safe-area-inset-bottom))
-          max(12px, env(safe-area-inset-left));
+          max(14px, env(safe-area-inset-top))
+          max(14px, env(safe-area-inset-right))
+          max(96px, env(safe-area-inset-bottom))
+          max(14px, env(safe-area-inset-left));
       }
-      header { flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 12px; padding-bottom: 12px; }
-      .title-group h1 { font-size: 1.18rem; }
-      .title-group p { font-size: 0.76rem; }
+      header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        margin-bottom: 12px;
+        padding-bottom: 12px;
+      }
+      .title-group h1 { font-size: 1.25rem; }
+      .title-group p { font-size: 0.78rem; }
       .controls { width: 100%; }
-      .search-input { width: 100%; font-size: 16px; padding: 9px 12px; }
+      .search-input {
+        width: 100%;
+        font-size: 16px; /* Prevents iOS Safari zoom on tap */
+        padding: 10px 12px;
+      }
       .filters {
         flex-wrap: nowrap;
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
-        padding-bottom: 2px;
         margin-bottom: 14px;
       }
       .filters::-webkit-scrollbar { display: none; }
-      .filter-btn { min-height: 36px; padding: 7px 14px; font-size: 0.84rem; }
-      .grid { grid-template-columns: 1fr; gap: 12px; }
-      .card { padding: 15px 14px; border-radius: 12px; gap: 10px; }
-      .card-title { font-size: 0.96rem; }
-      .card-body { font-size: 0.88rem; }
-      .card-body .math-display { padding: 10px 10px; font-size: 0.9rem; }
-      .card-body th, .card-body td { padding: 8px 9px; font-size: 0.82rem; }
+      .filter-btn {
+        min-height: 38px;
+        padding: 7px 15px;
+        font-size: 0.86rem;
+      }
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+      }
+      .card {
+        padding: 16px 15px;
+        border-radius: 14px;
+        gap: 12px;
+      }
+      .card-title { font-size: 1.02rem; }
+      .card-body { font-size: 0.92rem; }
+      .card-body .math-display {
+        padding: 11px 10px;
+        font-size: 0.95rem;
+      }
+
+      /* Convert wide tables into vertical stacked cards on smartphone (zero horizontal scrolling!) */
+      .table-scroll {
+        border: none;
+        border-radius: 0;
+        overflow-x: visible;
+      }
+      .card-body table,
+      .card-body tbody,
+      .card-body tr,
+      .card-body td {
+        display: block;
+        width: 100%;
+      }
+      .card-body thead {
+        display: none;
+      }
+      .card-body tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .card-body tr {
+        background: var(--formula-bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 12px;
+      }
+      .card-body td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 6px 0;
+        border-bottom: 1px dashed var(--border);
+        white-space: normal;
+        font-size: 0.9rem;
+      }
+      .card-body td:first-child {
+        display: block;
+        font-size: 0.96rem;
+        font-weight: 700;
+        padding: 0 0 8px 0;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 2px;
+      }
+      .card-body td:first-child::before {
+        display: none;
+      }
+      .card-body td:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+      .card-body td::before {
+        content: attr(data-label);
+        font-size: 0.78rem;
+        color: var(--muted);
+        font-weight: 500;
+        flex-shrink: 0;
+      }
     }
   </style>
 </head>
@@ -276,6 +395,7 @@
         toggle.textContent = "ライト";
       }
     });
+
     function renderInlineMath(text) {
       return text.replace(/(?<!\\)\$([^$\n]+?)\$/g, (_, tex) => {
         try {
@@ -285,6 +405,7 @@
         }
       });
     }
+
     function renderMarkdownWithMath(md) {
       const mathBlocks = [];
       const protect = (tex, displayMode) => {
@@ -295,7 +416,7 @@
       let safeMd = md.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => protect(tex, true));
       safeMd = safeMd.replace(/(?<!\\)\$([^$\n]+?)\$/g, (_, tex) => protect(tex, false));
       let html = marked.parse(safeMd, { gfm: true, breaks: false });
-      html = html.replace(/<table>([\s\S]*?)<\/table>/g, '<div class="table-scroll"><table>$1</table></div>');
+
       for (const { id, tex, displayMode } of mathBlocks) {
         let rendered = tex;
         try {
@@ -305,8 +426,25 @@
         html = html.replace(new RegExp(`<p>\\s*${id}\\s*</p>`, "g"), () => wrapped);
         html = html.replaceAll(id, () => wrapped);
       }
-      return html;
+
+      // Parse HTML to wrap tables and attach data-label for mobile stacked cards
+      const tmp = document.createElement("div");
+      tmp.innerHTML = html;
+      tmp.querySelectorAll("table").forEach((table) => {
+        const headers = Array.from(table.querySelectorAll("thead th")).map((th) => th.textContent.trim());
+        table.querySelectorAll("tbody tr").forEach((tr) => {
+          Array.from(tr.querySelectorAll("td")).forEach((td, i) => {
+            if (headers[i]) td.setAttribute("data-label", headers[i]);
+          });
+        });
+        const wrapper = document.createElement("div");
+        wrapper.className = "table-scroll";
+        table.parentNode.insertBefore(wrapper, table);
+        wrapper.appendChild(table);
+      });
+      return tmp.innerHTML;
     }
+
     function parseNote(md) {
       const lines = md.replace(/\r\n/g, "\n").split("\n");
       let title = "電気回路 公式メモ";
@@ -341,6 +479,7 @@
       }
       return { title, subtitle, cards };
     }
+
     let activeTag = "all";
     let searchQuery = "";
     function applyFilters() {
@@ -351,6 +490,7 @@
         card.classList.toggle("hidden", !(matchTag && matchQuery));
       });
     }
+
     async function init() {
       const grid = document.getElementById("cardGrid");
       const filterBar = document.getElementById("filterBar");
@@ -362,6 +502,7 @@
         document.title = title;
         document.getElementById("pageTitle").textContent = title;
         if (subtitle) document.getElementById("pageSubtitle").textContent = subtitle;
+
         const tags = [...new Set(cards.map((c) => c.tag))];
         filterBar.innerHTML = "";
         const makeBtn = (label, value, isActive) => {
@@ -379,6 +520,7 @@
         };
         filterBar.appendChild(makeBtn("すべて", "all", true));
         tags.forEach((t) => filterBar.appendChild(makeBtn(t, t, false)));
+
         grid.innerHTML = "";
         for (const card of cards) {
           const el = document.createElement("section");
@@ -394,6 +536,7 @@
           `;
           grid.appendChild(el);
         }
+
         document.getElementById("searchInput").addEventListener("input", (e) => {
           searchQuery = e.target.value;
           applyFilters();
