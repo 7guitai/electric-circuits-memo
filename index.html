@@ -224,6 +224,8 @@
       background: var(--formula-bg);
     }
     .card-body tr:last-child td { border-bottom: none; }
+    .cell-label { display: none; }
+    .cell-value { display: inline; }
 
     .card-body blockquote {
       font-size: 0.82rem;
@@ -241,7 +243,7 @@
       padding: 32px 16px;
     }
 
-    /* Smartphone-first layout (<= 640px): 100% full width, zero zoom-out, tables become stacked cards */
+    /* Smartphone-first layout (<= 640px) */
     @media (max-width: 640px) {
       body {
         padding:
@@ -262,7 +264,7 @@
       .controls { width: 100%; }
       .search-input {
         width: 100%;
-        font-size: 16px; /* Prevents iOS Safari zoom on tap */
+        font-size: 16px;
         padding: 10px 12px;
       }
       .filters {
@@ -294,7 +296,7 @@
         font-size: 0.95rem;
       }
 
-      /* Convert wide tables into vertical stacked cards on smartphone (zero horizontal scrolling!) */
+      /* Stacked vertical cards for tables on mobile */
       .table-scroll {
         border: none;
         border-radius: 0;
@@ -325,33 +327,38 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
-        padding: 6px 0;
+        gap: 12px;
+        padding: 7px 0;
         border-bottom: 1px dashed var(--border);
         white-space: normal;
         font-size: 0.9rem;
       }
       .card-body td:first-child {
         display: block;
-        font-size: 0.96rem;
+        font-size: 0.98rem;
         font-weight: 700;
         padding: 0 0 8px 0;
         border-bottom: 1px solid var(--border);
         margin-bottom: 2px;
       }
-      .card-body td:first-child::before {
+      .card-body td:first-child .cell-label {
         display: none;
       }
       .card-body td:last-child {
         border-bottom: none;
         padding-bottom: 0;
       }
-      .card-body td::before {
-        content: attr(data-label);
-        font-size: 0.78rem;
+      .cell-label {
+        display: inline-block;
+        font-size: 0.8rem;
         color: var(--muted);
         font-weight: 500;
         flex-shrink: 0;
+      }
+      .cell-value {
+        display: inline-block;
+        text-align: right;
+        min-width: 0;
       }
     }
   </style>
@@ -427,14 +434,20 @@
         html = html.replaceAll(id, () => wrapped);
       }
 
-      // Parse HTML to wrap tables and attach data-label for mobile stacked cards
+      // Wrap tables and inject rendered HTML labels + value wrappers for clean mobile rows
       const tmp = document.createElement("div");
       tmp.innerHTML = html;
       tmp.querySelectorAll("table").forEach((table) => {
-        const headers = Array.from(table.querySelectorAll("thead th")).map((th) => th.textContent.trim());
+        const headerHtmls = Array.from(table.querySelectorAll("thead th")).map((th) => th.innerHTML.trim());
         table.querySelectorAll("tbody tr").forEach((tr) => {
           Array.from(tr.querySelectorAll("td")).forEach((td, i) => {
-            if (headers[i]) td.setAttribute("data-label", headers[i]);
+            const valHtml = td.innerHTML;
+            if (i === 0) {
+              td.innerHTML = `<span class="cell-value">${valHtml}</span>`;
+            } else {
+              const labelHtml = headerHtmls[i] || "";
+              td.innerHTML = `<span class="cell-label">${labelHtml}</span><span class="cell-value">${valHtml}</span>`;
+            }
           });
         });
         const wrapper = document.createElement("div");
