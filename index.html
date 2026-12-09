@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>電気回路 公式メモ</title>
+  <title>学習メモ・解説ノート</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" crossorigin="anonymous"></script>
@@ -20,6 +20,12 @@
       --accent-soft: #eff6ff;
       --pill-bg: #eef0f4;
       --formula-bg: #f8fafc;
+      --code-bg: #f3f4f6;
+      --pre-bg: #111827;
+      --pre-text: #e5e7eb;
+      --done-bg: #ecfdf5;
+      --done-text: #047857;
+      --done-border: #a7f3d0;
     }
     [data-theme="dark"] {
       --bg: #0d1015;
@@ -31,6 +37,12 @@
       --accent-soft: #1e293b;
       --pill-bg: #222836;
       --formula-bg: #11151d;
+      --code-bg: #222836;
+      --pre-bg: #0a0d12;
+      --pre-text: #e5e7eb;
+      --done-bg: #064e3b;
+      --done-text: #6ee7b7;
+      --done-border: #065f46;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html {
@@ -38,6 +50,7 @@
       max-width: 100%;
       overflow-x: clip;
       -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
     }
     body {
       width: 100%;
@@ -46,9 +59,9 @@
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.65;
       padding:
-        max(24px, env(safe-area-inset-top))
+        max(20px, env(safe-area-inset-top))
         max(18px, env(safe-area-inset-right))
         max(88px, env(safe-area-inset-bottom))
         max(18px, env(safe-area-inset-left));
@@ -56,8 +69,42 @@
     }
     .container {
       width: 100%;
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
+    }
+
+    /* Subject switcher bar */
+    .subject-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .subject-nav::-webkit-scrollbar { display: none; }
+    .subject-tab {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 14px;
+      min-height: 36px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      touch-action: manipulation;
+      transition: all 0.15s ease;
+    }
+    .subject-tab:hover { border-color: var(--accent); color: var(--text); }
+    .subject-tab.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
     }
 
     header {
@@ -79,7 +126,7 @@
       min-width: 0;
     }
     .title-group { min-width: 0; }
-    .title-group h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
+    .title-group h1 { font-size: 1.38rem; font-weight: 700; letter-spacing: -0.01em; }
     .title-group p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
     .controls { display: flex; align-items: center; gap: 8px; }
     .search-input {
@@ -89,7 +136,7 @@
       border-radius: 10px;
       padding: 8px 12px;
       font-size: 0.9rem;
-      width: 220px;
+      width: 230px;
       outline: none;
       -webkit-appearance: none;
     }
@@ -108,11 +155,20 @@
     }
     .theme-btn:hover { border-color: var(--accent); }
 
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
     .filters {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 18px;
+      flex: 1 1 auto;
+      min-width: 0;
     }
     .filter-btn {
       background: var(--pill-bg);
@@ -120,8 +176,8 @@
       border: 1px solid transparent;
       border-radius: 999px;
       padding: 6px 14px;
-      min-height: 36px;
-      font-size: 0.84rem;
+      min-height: 34px;
+      font-size: 0.83rem;
       font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
@@ -134,10 +190,20 @@
       color: var(--accent);
       border-color: var(--accent);
     }
+    .progress-pill {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 11px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
       gap: 16px;
       width: 100%;
     }
@@ -151,17 +217,25 @@
       gap: 12px;
       min-width: 0;
       max-width: 100%;
+      transition: border-color 0.15s ease;
     }
     .card.wide { grid-column: 1 / -1; }
     .card.hidden { display: none; }
+    .card.is-done { border-color: var(--done-border); }
 
     .card-head {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
     }
-    .card-title { font-size: 1.02rem; font-weight: 700; line-height: 1.4; min-width: 0; }
+    .card-title { font-size: 1.04rem; font-weight: 700; line-height: 1.4; min-width: 0; }
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
     .tag {
       font-size: 0.74rem;
       color: var(--accent);
@@ -169,7 +243,27 @@
       padding: 3px 10px;
       border-radius: 999px;
       white-space: nowrap;
-      flex-shrink: 0;
+    }
+    .done-btn {
+      background: var(--pill-bg);
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-radius: 999px;
+      width: 26px;
+      height: 26px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      transition: all 0.15s ease;
+    }
+    .done-btn.checked {
+      background: var(--done-bg);
+      color: var(--done-text);
+      border-color: var(--done-border);
     }
 
     .card-body {
@@ -180,9 +274,78 @@
       min-width: 0;
       max-width: 100%;
     }
+    .card-body h3 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 4px;
+      padding-bottom: 3px;
+      border-bottom: 1px dashed var(--border);
+    }
     .card-body p { margin: 0; overflow-wrap: anywhere; }
-    .card-body ul { padding-left: 1.25em; display: flex; flex-direction: column; gap: 6px; }
+    .card-body ul, .card-body ol {
+      padding-left: 1.3em;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
     .card-body li { color: var(--text); overflow-wrap: anywhere; }
+
+    /* Inline & block code */
+    .card-body code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84em;
+      background: var(--code-bg);
+      padding: 2px 5px;
+      border-radius: 5px;
+      word-break: break-word;
+    }
+    .card-body pre {
+      background: var(--pre-bg);
+      color: var(--pre-text);
+      border-radius: 10px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      max-width: 100%;
+    }
+    .card-body pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+      word-break: normal;
+      white-space: pre;
+    }
+
+    /* Collapsible details */
+    .card-body details {
+      background: var(--formula-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 13px;
+    }
+    .card-body summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.86rem;
+      color: var(--accent);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      touch-action: manipulation;
+    }
+    .card-body summary::-webkit-details-marker { display: none; }
+    .card-body summary::before {
+      content: "▸";
+      font-size: 0.8em;
+      transition: transform 0.15s ease;
+    }
+    .card-body details[open] summary::before { transform: rotate(90deg); }
+    .card-body details > *:not(summary) { margin-top: 9px; }
 
     .card-body .math-display {
       background: var(--formula-bg);
@@ -209,7 +372,7 @@
     .card-body table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
     }
     .card-body th, .card-body td {
       padding: 9px 11px;
@@ -218,7 +381,7 @@
       white-space: nowrap;
     }
     .card-body th {
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: var(--muted);
       font-weight: 600;
       background: var(--formula-bg);
@@ -228,10 +391,12 @@
     .cell-value { display: inline; }
 
     .card-body blockquote {
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       color: var(--muted);
-      border-left: 2px solid var(--border);
-      padding-left: 10px;
+      border-left: 3px solid var(--accent);
+      background: var(--formula-bg);
+      padding: 8px 12px;
+      border-radius: 0 8px 8px 0;
       overflow-wrap: anywhere;
     }
 
@@ -240,8 +405,29 @@
       text-align: center;
       color: var(--muted);
       font-size: 0.9rem;
-      padding: 32px 16px;
+      padding: 36px 16px;
     }
+
+    .top-btn {
+      position: fixed;
+      right: max(16px, env(safe-area-inset-right));
+      bottom: max(20px, env(safe-area-inset-bottom));
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      font-size: 1rem;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      touch-action: manipulation;
+    }
+    .top-btn.show { display: inline-flex; }
 
     /* Smartphone-first layout (<= 640px) */
     @media (max-width: 640px) {
@@ -259,7 +445,7 @@
         margin-bottom: 12px;
         padding-bottom: 12px;
       }
-      .title-group h1 { font-size: 1.25rem; }
+      .title-group h1 { font-size: 1.24rem; }
       .title-group p { font-size: 0.78rem; }
       .controls { width: 100%; }
       .search-input {
@@ -267,19 +453,25 @@
         font-size: 16px;
         padding: 10px 12px;
       }
+      .toolbar-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
       .filters {
         flex-wrap: nowrap;
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
-        margin-bottom: 14px;
       }
       .filters::-webkit-scrollbar { display: none; }
       .filter-btn {
-        min-height: 38px;
-        padding: 7px 15px;
-        font-size: 0.86rem;
+        min-height: 36px;
+        padding: 7px 14px;
+        font-size: 0.85rem;
       }
+      .progress-pill { align-self: flex-start; }
       .grid {
         grid-template-columns: minmax(0, 1fr);
         gap: 14px;
@@ -309,9 +501,7 @@
         display: block;
         width: 100%;
       }
-      .card-body thead {
-        display: none;
-      }
+      .card-body thead { display: none; }
       .card-body tbody {
         display: flex;
         flex-direction: column;
@@ -331,26 +521,24 @@
         padding: 7px 0;
         border-bottom: 1px dashed var(--border);
         white-space: normal;
-        font-size: 0.9rem;
+        font-size: 0.88rem;
       }
       .card-body td:first-child {
         display: block;
-        font-size: 0.98rem;
+        font-size: 0.96rem;
         font-weight: 700;
         padding: 0 0 8px 0;
         border-bottom: 1px solid var(--border);
         margin-bottom: 2px;
       }
-      .card-body td:first-child .cell-label {
-        display: none;
-      }
+      .card-body td:first-child .cell-label { display: none; }
       .card-body td:last-child {
         border-bottom: none;
         padding-bottom: 0;
       }
       .cell-label {
         display: inline-block;
-        font-size: 0.8rem;
+        font-size: 0.78rem;
         color: var(--muted);
         font-weight: 500;
         flex-shrink: 0;
@@ -365,25 +553,36 @@
 </head>
 <body>
   <div class="container">
+    <nav class="subject-nav" id="subjectNav" aria-label="分野切替"></nav>
     <header>
       <div class="header-top">
         <div class="title-group">
-          <h1 id="pageTitle">電気回路 公式メモ</h1>
-          <p id="pageSubtitle">Markdownを編集するだけで更新できる自分用公式集</p>
+          <h1 id="pageTitle">学習メモ</h1>
+          <p id="pageSubtitle">Markdownを編集するだけで更新できる自分用解説ノート</p>
         </div>
         <button class="theme-btn" id="themeToggle" type="button">ダーク</button>
       </div>
       <div class="controls">
-        <input class="search-input" id="searchInput" type="search" placeholder="公式・キーワード検索..." />
+        <input class="search-input" id="searchInput" type="search" placeholder="用語・アルゴリズム・公式を検索..." />
       </div>
     </header>
-    <nav class="filters" id="filterBar" aria-label="単元フィルタ"></nav>
+    <div class="toolbar-row">
+      <nav class="filters" id="filterBar" aria-label="単元フィルタ"></nav>
+      <span class="progress-pill" id="progressPill">0 / 0</span>
+    </div>
     <main class="grid" id="cardGrid">
       <div class="status">読み込み中...</div>
     </main>
   </div>
+  <button class="top-btn" id="topBtn" type="button" aria-label="先頭へ戻る">↑</button>
+
   <script>
-    const NOTE_PATH = "./notes/circuits.md";
+    // 分野一覧（新しい分野を増やすときはここに1行追加して notes/<file> を置くだけ）
+    const SUBJECTS = [
+      { id: "circuits", label: "⚡ 電気回路", file: "circuits.md" },
+      { id: "dsa", label: "🧩 データ構造とアルゴリズム", file: "dsa.md" }
+    ];
+
     const root = document.documentElement;
     const toggle = document.getElementById("themeToggle");
     if (localStorage.getItem("ec-memo-theme") === "dark") {
@@ -403,6 +602,26 @@
       }
     });
 
+    const topBtn = document.getElementById("topBtn");
+    window.addEventListener("scroll", () => {
+      topBtn.classList.toggle("show", window.scrollY > 360);
+    }, { passive: true });
+    topBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+    function getDoneSet(subjectId) {
+      try {
+        const raw = localStorage.getItem(`study-done-${subjectId}`);
+        return new Set(raw ? JSON.parse(raw) : []);
+      } catch (_) {
+        return new Set();
+      }
+    }
+    function saveDoneSet(subjectId, set) {
+      try {
+        localStorage.setItem(`study-done-${subjectId}`, JSON.stringify([...set]));
+      } catch (_) {}
+    }
+
     function renderInlineMath(text) {
       return text.replace(/(?<!\\)\$([^$\n]+?)\$/g, (_, tex) => {
         try {
@@ -414,14 +633,32 @@
     }
 
     function renderMarkdownWithMath(md) {
+      const codeBlocks = [];
       const mathBlocks = [];
-      const protect = (tex, displayMode) => {
+      // Protect fenced code blocks & inline code first so $ inside code is untouched
+      let safeMd = md.replace(/```[\s\S]*?```/g, (m) => {
+        const id = `@@CODEBLOCK_${codeBlocks.length}@@`;
+        codeBlocks.push({ id, raw: m });
+        return id;
+      });
+      safeMd = safeMd.replace(/`[^`\n]+?`/g, (m) => {
+        const id = `@@CODEBLOCK_${codeBlocks.length}@@`;
+        codeBlocks.push({ id, raw: m });
+        return id;
+      });
+
+      const protectMath = (tex, displayMode) => {
         const id = `@@MATH_${mathBlocks.length}@@`;
         mathBlocks.push({ id, tex: tex.trim(), displayMode });
         return id;
       };
-      let safeMd = md.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => protect(tex, true));
-      safeMd = safeMd.replace(/(?<!\\)\$([^$\n]+?)\$/g, (_, tex) => protect(tex, false));
+      safeMd = safeMd.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => protectMath(tex, true));
+      safeMd = safeMd.replace(/(?<!\\)\$([^$\n]+?)\$/g, (_, tex) => protectMath(tex, false));
+
+      for (const { id, raw } of codeBlocks) {
+        safeMd = safeMd.replaceAll(id, () => raw);
+      }
+
       let html = marked.parse(safeMd, { gfm: true, breaks: false });
 
       for (const { id, tex, displayMode } of mathBlocks) {
@@ -434,7 +671,6 @@
         html = html.replaceAll(id, () => wrapped);
       }
 
-      // Wrap tables and inject rendered HTML labels + value wrappers for clean mobile rows
       const tmp = document.createElement("div");
       tmp.innerHTML = html;
       tmp.querySelectorAll("table").forEach((table) => {
@@ -458,16 +694,28 @@
       return tmp.innerHTML;
     }
 
-    function parseNote(md) {
+    function parseNote(md, fallbackTitle) {
       const lines = md.replace(/\r\n/g, "\n").split("\n");
-      let title = "電気回路 公式メモ";
+      let title = fallbackTitle;
       let subtitle = "";
       const cards = [];
       let current = null;
+      let inCodeFence = false;
       for (const line of lines) {
-        if (!current && line.startsWith("# ")) { title = line.slice(2).trim(); continue; }
-        if (!current && line.startsWith("> ")) { subtitle = line.slice(2).trim(); continue; }
-        if (line.startsWith("## ")) {
+        if (line.trim().startsWith("```")) {
+          inCodeFence = !inCodeFence;
+          if (current) current.lines.push(line);
+          continue;
+        }
+        if (!inCodeFence && !current && line.startsWith("# ")) {
+          title = line.slice(2).trim();
+          continue;
+        }
+        if (!inCodeFence && !current && line.startsWith("> ")) {
+          subtitle = line.slice(2).trim();
+          continue;
+        }
+        if (!inCodeFence && line.startsWith("## ")) {
           if (current) cards.push(current);
           const raw = line.slice(3).trim();
           const tagMatch = raw.match(/\[([^\]]+)\]\s*$/);
@@ -493,8 +741,18 @@
       return { title, subtitle, cards };
     }
 
+    let currentSubject = SUBJECTS[0];
     let activeTag = "all";
     let searchQuery = "";
+    let totalCards = 0;
+
+    function updateProgressPill() {
+      const doneSet = getDoneSet(currentSubject.id);
+      const visible = document.querySelectorAll(".card:not(.hidden)").length;
+      const pill = document.getElementById("progressPill");
+      pill.textContent = `表示 ${visible} / ${totalCards} ・ 完了 ${doneSet.size}`;
+    }
+
     function applyFilters() {
       const q = searchQuery.trim().toLowerCase();
       document.querySelectorAll(".card").forEach((card) => {
@@ -502,22 +760,68 @@
         const matchQuery = !q || card.dataset.search.includes(q);
         card.classList.toggle("hidden", !(matchTag && matchQuery));
       });
+      updateProgressPill();
     }
 
-    async function init() {
+    async function fetchMarkdown(file) {
+      const candidates = [`./notes/${file}`, `./${file}`];
+      let lastErr = null;
+      for (const path of candidates) {
+        try {
+          const res = await fetch(`${path}?t=${Date.now()}`);
+          if (res.ok) return await res.text();
+          lastErr = new Error(`HTTP ${res.status} (${path})`);
+        } catch (e) {
+          lastErr = e;
+        }
+      }
+      throw lastErr || new Error("ファイルが見つかりませんでした");
+    }
+
+    function renderSubjectNav() {
+      const nav = document.getElementById("subjectNav");
+      nav.innerHTML = "";
+      SUBJECTS.forEach((subj) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "subject-tab" + (subj.id === currentSubject.id ? " active" : "");
+        btn.textContent = subj.label;
+        btn.addEventListener("click", () => {
+          if (subj.id === currentSubject.id) return;
+          loadSubject(subj.id, true);
+        });
+        nav.appendChild(btn);
+      });
+    }
+
+    async function loadSubject(subjectId, updateUrl = false) {
+      const found = SUBJECTS.find((s) => s.id === subjectId) || SUBJECTS[0];
+      currentSubject = found;
+      activeTag = "all";
+      searchQuery = "";
+      document.getElementById("searchInput").value = "";
+
+      if (updateUrl) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("subject", found.id);
+        window.history.replaceState({}, "", url.toString());
+      }
+      renderSubjectNav();
+
       const grid = document.getElementById("cardGrid");
       const filterBar = document.getElementById("filterBar");
+      grid.innerHTML = `<div class="status">読み込み中...</div>`;
+      filterBar.innerHTML = "";
+
       try {
-        const res = await fetch(`${NOTE_PATH}?t=${Date.now()}`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const md = await res.text();
-        const { title, subtitle, cards } = parseNote(md);
+        const md = await fetchMarkdown(found.file);
+        const { title, subtitle, cards } = parseNote(md, found.label);
+        totalCards = cards.length;
         document.title = title;
         document.getElementById("pageTitle").textContent = title;
-        if (subtitle) document.getElementById("pageSubtitle").textContent = subtitle;
+        document.getElementById("pageSubtitle").textContent = subtitle || "Markdownを編集するだけで更新できる解説ノート";
 
         const tags = [...new Set(cards.map((c) => c.tag))];
-        filterBar.innerHTML = "";
         const makeBtn = (label, value, isActive) => {
           const btn = document.createElement("button");
           btn.type = "button";
@@ -534,30 +838,59 @@
         filterBar.appendChild(makeBtn("すべて", "all", true));
         tags.forEach((t) => filterBar.appendChild(makeBtn(t, t, false)));
 
+        const doneSet = getDoneSet(found.id);
         grid.innerHTML = "";
         for (const card of cards) {
           const el = document.createElement("section");
-          el.className = "card" + (card.wide ? " wide" : "");
+          const isDone = doneSet.has(card.title);
+          el.className = "card" + (card.wide ? " wide" : "") + (isDone ? " is-done" : "");
           el.dataset.tag = card.tag;
           el.dataset.search = `${card.title} ${card.tag} ${card.body}`.toLowerCase();
           el.innerHTML = `
             <div class="card-head">
               <h2 class="card-title">${renderInlineMath(card.title)}</h2>
-              <span class="tag">${card.tag}</span>
+              <div class="card-meta">
+                <span class="tag">${card.tag}</span>
+                <button class="done-btn${isDone ? " checked" : ""}" type="button" title="理解済みチェック" aria-label="理解済みチェック">✓</button>
+              </div>
             </div>
             <div class="card-body">${renderMarkdownWithMath(card.body)}</div>
           `;
+          const doneBtn = el.querySelector(".done-btn");
+          doneBtn.addEventListener("click", () => {
+            const set = getDoneSet(found.id);
+            if (set.has(card.title)) {
+              set.delete(card.title);
+              doneBtn.classList.remove("checked");
+              el.classList.remove("is-done");
+            } else {
+              set.add(card.title);
+              doneBtn.classList.add("checked");
+              el.classList.add("is-done");
+            }
+            saveDoneSet(found.id, set);
+            updateProgressPill();
+          });
           grid.appendChild(el);
         }
-
-        document.getElementById("searchInput").addEventListener("input", (e) => {
-          searchQuery = e.target.value;
-          applyFilters();
-        });
+        updateProgressPill();
       } catch (err) {
+        totalCards = 0;
+        updateProgressPill();
         grid.innerHTML = `<div class="status">Markdownを読み込めませんでした（${err.message}）。<br>ローカル確認時は <code>python3 -m http.server 8000</code> で開いてください。</div>`;
       }
     }
+
+    function init() {
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        applyFilters();
+      });
+      const params = new URLSearchParams(window.location.search);
+      const initial = params.get("subject") || params.get("note") || "circuits";
+      loadSubject(initial, false);
+    }
+
     window.addEventListener("DOMContentLoaded", init);
   </script>
 </body>
